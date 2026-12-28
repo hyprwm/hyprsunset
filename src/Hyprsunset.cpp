@@ -231,8 +231,11 @@ void CHyprsunset::startEventLoop() {
                     continue;
                 }
 
-                for (size_t i = 0; i < 2; ++i) {
-                    RASSERT(!(pollfds[i].revents & POLLHUP), "[core] Disconnected from pollfd id {}", i);
+                if (pollfds[0].revents & POLLHUP) {
+                    Debug::log(ERR, "[core] Disconnected from the compositor, exiting");
+                    wl_display_cancel_read(state.wlDisplay);
+                    terminate();
+                    break;
                 }
 
                 wl_display_read_events(state.wlDisplay);
